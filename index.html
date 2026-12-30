@@ -67,7 +67,7 @@ const $=s=>document.querySelector(s),now=new Date().toLocaleDateString('sv');
 const map=window.L?L.map('map').setView([50.060,19.950],13):null;
 let layer,fell=false;
 if(map){layer=L.layerGroup().addTo(map);
- const tl=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap contributors © CARTO'}).addTo(map);
+ const tl=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,referrerPolicy:'strict-origin-when-cross-origin',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
  tl.on('tileerror',()=>{if(fell)return;fell=true;
   L.polyline([[50.0535,19.885],[50.052,19.91],[50.0515,19.925],[50.0505,19.933],[50.047,19.937],[50.0455,19.945],[50.0475,19.955],[50.05,19.965],[50.0505,19.98],[50.052,20],[50.055,20.03],[50.06,20.06]],{color:'#6ea3dc',weight:8,interactive:false}).addTo(map);
   [["Wisła",[50.0475,19.966]],["Stare Miasto",[50.0655,19.938]],["Kazimierz",[50.050,19.946]],["Nowa Huta",[50.077,20.035]]].forEach(([t,p])=>L.tooltip({permanent:true,direction:'center',className:'lbl'}).setLatLng(p).setContent(t).addTo(map));
