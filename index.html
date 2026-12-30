@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kraków with teens - winter 2026-27</title>
+<meta name="claude:search" content="A guide to things to do in Kraków with 12 to 15 year olds in winter 2026-27. Filter by category, see each place on a map, and open an event for address, hours, tickets and official links.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d2433;--mute:#5d6577;--line:#e3ded3;--acc:#b3263e}
+@media(prefers-color-scheme:dark){:root{--bg:#141821;--card:#1e2431;--ink:#eef0f5;--mute:#a9b1c2;--line:#303849;--acc:#ff7a8c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+#lang{text-align:right}header,main{max-width:1150px;margin:auto;padding:16px}h1{margin:8px 0 0;font-size:clamp(1.6rem,4vw,2.3rem)}p{margin:.4em 0}
+.mute{color:var(--mute);font-size:.9rem}a{color:var(--acc)}
+button{font:inherit;cursor:pointer;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+#filters{display:flex;flex-wrap:wrap;gap:8px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+#map{height:70vh;border-radius:14px;border:1px solid var(--line);position:sticky;top:12px;z-index:0}
+#list{display:grid;gap:10px}
+.card{display:flex;gap:12px;text-align:left;border-radius:14px;padding:12px;width:100%}
+.ico{font-size:1.7rem;width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:12px;background:var(--bg)}
+.card b{display:block}.tag{font-size:.78rem;color:var(--acc);font-weight:600}
+@media(max-width:780px){main{grid-template-columns:1fr}#map{position:static;height:320px}}
+.pin{font-size:17px;background:#fff;border:2px solid #b3263e;border-radius:50%;display:grid!important;place-items:center;box-shadow:0 2px 6px #0005}
+.lbl{background:none;border:0;box-shadow:none;color:#3b6ea8;font-weight:600}
+dialog{border:0;border-radius:16px;padding:0;width:min(620px,94vw);max-height:90vh;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#000a}.in{padding:18px}
+.pics{display:flex;gap:4px}figure{margin:0;flex:1;min-width:0;position:relative}
+figure img{width:100%;height:200px;object-fit:cover;display:block}
+figcaption{font-size:.72rem;position:absolute;left:0;bottom:0;background:#000a;color:#fff;padding:2px 8px}figcaption a{color:#fff}
+.hero{height:130px;display:grid;place-items:center;font-size:4rem;background:linear-gradient(135deg,#26365c,#b3263e)}
+dt{font-weight:600;margin-top:10px}dd{margin:0}.note{border-left:3px solid var(--acc);padding-left:10px}
+.links{display:flex;flex-wrap:wrap;gap:14px;margin:14px 0}
+</style></head><body>
+<header><div id="lang" role="group" aria-label="Language / Język"><button data-l="pl">PL</button> <button data-l="en">EN</button></div><h1>Kraków with teens</h1>
+<p class="mute" id="sub">Ideas for ages 12–15, winter 2026–27. Details checked on 30 December 2026; confirm hours and tickets before you go.</p>
+<div id="filters"></div></header>
+<main><div id="list"></div><div id="map" aria-label="Map of events"></div></main>
+<dialog id="dlg"></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const E=[
+{c:"Outdoors",i:"⛸️",n:"Ice Park skating rink",d:"1 Dec – 28 Feb",end:"2027-02-28",a:"Park Jordana, ul. Reymana, 30-059 Kraków",ll:[50.0628,19.9180],t:"Sun–Thu 9:00–21:00, Fri–Sat 9:00–22:00. Last entry one hour before closing.",p:"90 minutes: 35 zł, reduced 29 zł. With skate hire: 55 / 49 zł.",h:"Buy at the rink.",u:"https://ice-park.pl/cennik_lodowisko_krakow/",w:"Big rink plus an ice path through the trees, with a Harry Potter-style winter theme.",ph:["pl:Park im. dr. Henryka Jordana w Krakowie","en:Błonia"]},
+{c:"Outdoors",i:"✨",n:"Park Miliona Świateł (light park)",d:"6 Nov – 31 Jan",end:"2027-01-31",a:"Ogród Doświadczeń, al. Pokoju 68, Kraków",ll:[50.0693,19.9955],t:"Weekdays 17:00–20:00, weekends 16:00–20:00. Closed Tue and Wed from 12 January. Box office until 19:30.",p:"Online 47.50 zł, reduced (ages 3–18) 40.50 zł, family 2+2 147.50 zł. At the desk 49 / 42 / 159 zł.",h:"Online on the official site, or at the entrance.",u:"https://parkmilionaswiatel.pl/krakow/",w:"Outdoor light trail with an animal kingdom theme. Allow 60–90 minutes and dress warmly.",ph:[]},
+{c:"Art",i:"🌊",n:"Kawase Hasui: Japanese woodblock prints",d:"29 Nov – 28 Feb",end:"2027-02-28",a:"Manggha Museum, ul. Konopnickiej 26, Kraków",ll:[50.0506,19.9316],t:"Tuesday–Sunday 10:00–18:00.",p:"30 zł, reduced 20 zł, family 50 zł. Temporary exhibitions free on Tuesdays.",h:"Online or at the desk. One ticket also covers the Eiko Ishioka poster show (to 17 January).",u:"https://manggha.pl/bilety",w:"103 landscapes of rain, snow and moonlight. A good fit for a teen who draws or likes anime.",ph:["en:Manggha","en:Kawase Hasui"]},
+{c:"Art",i:"🏛️",n:"Ecstasies: Bernini at Wawel",d:"6 Nov – 6 Jan",end:"2027-01-06",a:"Wawel Royal Castle, Wawel 5, Kraków",ll:[50.0540,19.9354],t:"Usually Tuesday–Sunday 9:00–17:00. Last entry to the show 30–60 minutes before closing. Closed 1 January.",p:"Included in castle tickets. Roughly 47–57 zł, reduced 35–43 zł (sources differ, so check).",h:"Timed tickets at bilety.wawel.krakow.pl or the Wawel ticket offices. Book ahead.",u:"https://wawel.krakow.pl/en/node/10826",k:"https://bilety.wawel.krakow.pl/",w:"Baroque sculpture and drawings around the Ecstasy of Saint Teresa.",ph:["en:Wawel Castle","en:Ecstasy of Saint Teresa"]},
+{c:"Traditions",i:"🏰",n:"Kraków nativity scenes (szopki)",d:"9 Dec – 28 Feb",end:"2027-02-28",a:"Krzysztofory Palace, Rynek Główny 35, Kraków",ll:[50.0625,19.9366],t:"Mon–Fri 9:00–18:00, Sat–Sun 10:00–19:00. 31 Dec 9:00–15:00, closed 1 Jan, 6 Jan 10:00–19:00.",p:"32 zł, reduced 26 zł, family 64 zł. Mondays 16 zł for everyone.",h:"bilety.muzeumkrakowa.pl or the Krzysztofory ticket office.",u:"https://muzeumkrakowa.pl/wystawy/szopki-w-krzysztoforach-2026",k:"https://bilety.muzeumkrakowa.pl/",w:"Glittering handmade models that mix nativity scenes with Kraków landmarks, including entries by young makers.",ph:["en:Kraków szopka","en:Krzysztofory Palace"]},
+{c:"Traditions",i:"🎄",n:"Christmas market on the Rynek",d:"Until about 6 Jan",end:"2027-01-06",a:"Rynek Główny, Kraków",ll:[50.0614,19.9380],t:"Daily; stall hours vary.",p:"Free to visit.",h:"No ticket needed.",u:"https://krakow.travel/en/wydarzenia",w:"Food stalls and crafts. Easy to combine with the szopki next door.",ph:["en:Main Square, Kraków","en:Kraków Cloth Hall"]},
+{c:"Traditions",i:"👑",n:"Three Kings parade",d:"6 January, 11:00",end:"2027-01-06",a:"Ends at the Town Hall Tower stage, Rynek Główny",ll:[50.0614,19.9364],t:"Starts 11:00 from Wawel Cathedral, Plac Matejki and the Salesian park on ul. Tyniecka. The groups meet on the Rynek around noon.",p:"Free.",h:"Just turn up.",u:"https://karnet.krakowculture.pl/65906-krakow-orszak-trzech-kroli-2027",w:"Costumed processions and carol singing. It is a religious public holiday event.",ph:["en:St. Florian's Gate","en:Town Hall Tower, Kraków"]},
+{c:"Music",i:"🎻",n:"Philharmonic New Year's concert",d:"1 Jan 17:00, 2 Jan 18:00",end:"2027-01-02",a:"Filharmonia Krakowska, ul. Zwierzyniecka 1, 31-103 Kraków",ll:[50.0593,19.9325],t:"1 January 17:00 and 2 January 18:00.",p:"About 150–300 zł.",h:"Philharmonic website or box office. Phone +48 12 619 87 22.",u:"https://filharmoniakrakow.pl/",w:"Waltzes, polkas and opera arias, with folk dancers.",ph:["en:Kraków Philharmonic"]},
+{c:"Music",i:"🐺",n:"The Witcher game music, live",d:"21 January, 20:00",end:"2027-01-21",a:"Nowohuckie Centrum Kultury, al. Jana Pawła II 232, Kraków",ll:[50.0716,20.0376],t:"21 January, 20:00.",p:"No price listed.",h:"Ticket availability is doubtful: one seller no longer offers tickets. Ask NCK (tel. 12 644 02 66 ext. 55, rezerwacja@nck.krakow.pl) before planning on it.",u:"https://nck.krakow.pl/",k:"https://www.eventylive.pl/wydarzenie/the-witcher-muzyka-z-gry-wiedzmin-krakow-20270121-b5602056",w:"Orchestral music from the video games.",ph:["en:Nowa Huta"]},
+{c:"City events",i:"❤️",n:"WOŚP Grand Finale",d:"31 January",end:"2027-01-31",a:"Across the city, including the centre",ll:[50.0600,19.9355],t:"All day; programme announced nearer the date. The map pin only marks the centre.",p:"Free; donations welcome.",h:"No ticket needed.",u:"https://www.wosp.org.pl/",w:"Poland's big charity day, with volunteers, red heart stickers and street events.",ph:[]}
+];
+const PL=[["Lodowisko Ice Park", "1 XII – 28 II", null, "Nd.–czw. 9:00–21:00, pt.–sob. 9:00–22:00. Ostatnie wejście godzinę przed zamknięciem.", "90 minut: 35 zł, ulgowy 29 zł. Z wypożyczeniem łyżew: 55 / 49 zł.", "Bilety na lodowisku.", "Duża tafla i lodowa alejka między drzewami, w zimowym klimacie z Harry'ego Pottera."], ["Park Miliona Świateł", "6 XI – 31 I", null, "Dni powszednie 17:00–20:00, weekendy 16:00–20:00. Od 12 stycznia nieczynne we wtorki i środy. Kasa do 19:30.", "Online 47,50 zł, ulgowy (3–18 lat) 40,50 zł, rodzinny 2+2 147,50 zł. W kasie 49 / 42 / 159 zł.", "Online na oficjalnej stronie lub przy wejściu.", "Plenerowa trasa świetlna pod hasłem Królestwo Zwierząt. Na spacer warto mieć 60–90 minut i ciepłe ubranie."], ["Kawase Hasui: japońskie drzeworyty", "29 XI – 28 II", "Muzeum Manggha, ul. Konopnickiej 26, Kraków", "Wtorek–niedziela 10:00–18:00.", "30 zł, ulgowy 20 zł, rodzinny 50 zł. We wtorki wystawy czasowe za darmo.", "Online lub w kasie. Ten sam bilet obejmuje plakaty Eiko Ishioki (do 17 stycznia).", "103 pejzaże w deszczu, śniegu i świetle księżyca. Dobre dla nastolatka, który rysuje lub lubi anime."], ["Ekstazy. Bernini na Wawelu", "6 XI – 6 I", "Zamek Królewski na Wawelu, Wawel 5, Kraków", "Zwykle wtorek–niedziela 9:00–17:00. Ostatnie wejście 30–60 minut przed zamknięciem. 1 stycznia nieczynne.", "W ramach biletów na zamek. Ok. 47–57 zł, ulgowy 35–43 zł (źródła się różnią, warto sprawdzić).", "Bilety na godzinę na bilety.wawel.krakow.pl lub w kasach na Wawelu. Lepiej zarezerwować wcześniej.", "Barokowa rzeźba i rysunki wokół Ekstazy św. Teresy."], ["Szopki krakowskie", "9 XII – 28 II", "Pałac Krzysztofory, Rynek Główny 35, Kraków", "Pon.–pt. 9:00–18:00, sob.–nd. 10:00–19:00. 31 XII 9:00–15:00, 1 I nieczynne, 6 I 10:00–19:00.", "32 zł, ulgowy 26 zł, rodzinny 64 zł. W poniedziałki 16 zł dla wszystkich.", "bilety.muzeumkrakowa.pl lub kasa w Krzysztoforach.", "Misterne, ręcznie robione szopki z krakowskimi zabytkami, także prace młodych twórców."], ["Jarmark bożonarodzeniowy na Rynku", "Do ok. 6 I", null, "Codziennie; godziny stoisk bywają różne.", "Wstęp wolny.", "Bez biletów.", "Jedzenie i rękodzieło. Łatwo połączyć z szopkami tuż obok."], ["Orszak Trzech Króli", "6 stycznia, 11:00", "Finał na scenie pod Wieżą Ratuszową, Rynek Główny", "Start o 11:00 z katedry na Wawelu, z placu Matejki i z parku salezjańskiego przy ul. Tynieckiej. Orszaki spotykają się na Rynku około południa.", "Wstęp wolny.", "Wystarczy przyjść.", "Kolorowe, kostiumowe pochody i wspólne kolędowanie. To wydarzenie o charakterze religijnym w dniu świątecznym."], ["Koncert noworoczny w Filharmonii", "1 I 17:00, 2 I 18:00", null, "1 stycznia o 17:00 i 2 stycznia o 18:00.", "Ok. 150–300 zł.", "Strona filharmonii lub kasa. Tel. +48 12 619 87 22.", "Walce, polki i arie operowe, z udziałem tancerzy ludowych."], ["Muzyka z gier o Wiedźminie na żywo", "21 stycznia, 20:00", null, "21 stycznia, 20:00.", "Brak podanej ceny.", "Dostępność biletów jest niepewna: jeden ze sprzedawców już ich nie oferuje. Przed planowaniem zapytaj w NCK (tel. 12 644 02 66 wew. 55, rezerwacja@nck.krakow.pl).", "Orkiestrowe wykonanie muzyki z gier."], ["Finał WOŚP", "31 stycznia", "W całym mieście, także w centrum", "Cały dzień; program zostanie ogłoszony bliżej terminu. Pinezka oznacza tylko centrum.", "Udział bezpłatny; datki mile widziane.", "Bez biletów.", "Wielka zbiórka charytatywna: wolontariusze, czerwone serduszka i wydarzenia na ulicach."]];
+const UI={en:{title:'Kraków with teens',sub:'Ideas for ages 12–15, winter 2026–27. Details checked on 30 December 2026; confirm hours and tickets before you go.',simple:' Map shown in simplified form; use "Directions" for street detail.',addr:'Address',time:'Time',price:'Price',how:'How to get tickets',off:'Official page',tix:'Ticket page',dir:'Directions',close:'Close',ended:'ENDED',nomap:'The map could not load.'},
+pl:{title:'Kraków z nastolatkiem',sub:'Pomysły dla wieku 12–15 lat, zima 2026/27. Informacje sprawdzone 30 grudnia 2026; przed wyjściem potwierdź godziny i bilety.',simple:' Mapa w uproszczonej wersji; szczegóły ulic w linku „Dojazd”.',addr:'Adres',time:'Godziny',price:'Cena',how:'Jak kupić bilety',off:'Oficjalna strona',tix:'Strona z biletami',dir:'Dojazd',close:'Zamknij',ended:'ZAKOŃCZONE',nomap:'Nie udało się wczytać mapy.'}};
+const CAT={All:'Wszystkie',Outdoors:'Na dworze',Art:'Sztuka',Traditions:'Tradycje',Music:'Muzyka','City events':'W mieście',Free:'Za darmo'};
+let lang=location.hash==='#pl'?'pl':location.hash==='#en'?'en':null,cur='All';
+if(!lang){try{lang=localStorage.getItem('lang')}catch{}}
+if(lang!=='pl'&&lang!=='en')lang=navigator.language.startsWith('pl')?'pl':'en';
+const T=k=>UI[lang][k],C=c=>lang==='pl'?CAT[c]:c;
+const L10=ev=>{if(lang!=='pl')return ev;const[n,d,a,t,p,h,w]=PL[E.indexOf(ev)];return{...ev,n,d,a:a||ev.a,t,p,h,w,c:CAT[ev.c]}};
+function head(){document.documentElement.lang=lang;document.title=T('title');$('h1').textContent=T('title');$('#sub').textContent=T('sub')+(fell?T('simple'):'');
+ document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
+ document.querySelectorAll('#filters button').forEach(b=>b.textContent=C(b.dataset.c));}
+function setLang(l){lang=l;try{localStorage.setItem('lang',l)}catch{}history.replaceState(null,'','#'+l);head();show(cur);}
+const $=s=>document.querySelector(s),now=new Date().toLocaleDateString('sv');
+const map=window.L?L.map('map').setView([50.060,19.950],13):null;
+let layer,fell=false;
+if(map){layer=L.layerGroup().addTo(map);
+ const tl=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap contributors © CARTO'}).addTo(map);
+ tl.on('tileerror',()=>{if(fell)return;fell=true;
+  L.polyline([[50.0535,19.885],[50.052,19.91],[50.0515,19.925],[50.0505,19.933],[50.047,19.937],[50.0455,19.945],[50.0475,19.955],[50.05,19.965],[50.0505,19.98],[50.052,20],[50.055,20.03],[50.06,20.06]],{color:'#6ea3dc',weight:8,interactive:false}).addTo(map);
+  [["Wisła",[50.0475,19.966]],["Stare Miasto",[50.0655,19.938]],["Kazimierz",[50.050,19.946]],["Nowa Huta",[50.077,20.035]]].forEach(([t,p])=>L.tooltip({permanent:true,direction:'center',className:'lbl'}).setLatLng(p).setContent(t).addTo(map));
+  head();});}
+else $('#map').textContent=T('nomap');
+const safe=u=>u.replace(/"/g,'%22');
+async function photos(ev,box){
+ const got=await Promise.all(ev.ph.map(async s=>{const[l,t]=[s.slice(0,2),s.slice(3)];try{
+  const r=await fetch(`https://${l}.wikipedia.org/w/api.php?action=query&prop=pageimages&piprop=thumbnail&pithumbsize=800&redirects=1&format=json&origin=*&titles=${encodeURIComponent(t)}`);
+  const p=Object.values((await r.json()).query.pages)[0];return p.thumbnail&&{src:p.thumbnail.source,t,url:`https://${l}.wikipedia.org/wiki/${encodeURIComponent(t)}`}}catch{return null}}));
+ const ok=got.filter(Boolean);if(!ok.length)return;
+ box.className='pics';box.innerHTML=ok.map(o=>`<figure><img src="${safe(o.src)}" alt="${safe(o.t)}"><figcaption><a href="${safe(o.url)}" target="_blank" rel="noopener">${o.t} · Wikipedia</a></figcaption></figure>`).join('');
+}
+function open(src){
+ const ev=L10(src);
+ const d=$('#dlg');
+ d.innerHTML=`<div class="hero">${ev.i}</div><div class="in"><span class="tag">${ev.c} · ${ev.d}</span><h2>${ev.n}</h2><p>${ev.w}</p><dl>
+ <dt>${T('addr')}</dt><dd>${ev.a}</dd><dt>${T('time')}</dt><dd>${ev.t}</dd><dt>${T('price')}</dt><dd>${ev.p}</dd><dt>${T('how')}</dt><dd class="note">${ev.h}</dd></dl>
+ <div class="links"><a href="${ev.u}" target="_blank" rel="noopener">${T('off')}</a>${ev.k?`<a href="${ev.k}" target="_blank" rel="noopener">${T('tix')}</a>`:''}<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.n+', '+ev.a)}" target="_blank" rel="noopener">${T('dir')}</a></div><button id="x">${T('close')}</button></div>`;
+ d.querySelector('#x').onclick=()=>d.close();d.showModal();d.scrollTop=0;photos(ev,d.querySelector('.hero'));
+}
+$('#dlg').onclick=e=>{if(e.target.id==='dlg')e.target.close()};
+function show(cat){
+ cur=cat;
+ const items=E.filter(e=>cat==='All'||(cat==='Free'?/^Free|free on/.test(e.p):e.c===cat)).sort((a,b)=>(a.end<now)-(b.end<now));
+ $('#list').innerHTML='';layer?.clearLayers();
+ items.forEach(src=>{const ev=L10(src);const b=document.createElement('button');b.className='card';
+  b.innerHTML=`<span class="ico">${ev.i}</span><span><span class="tag">${ev.c} · ${ev.d}${ev.end<now?' · '+T('ended'):''}</span><b>${ev.n}</b><span class="mute">${ev.a}</span></span>`;
+  b.onclick=()=>open(src);$('#list').append(b);
+  if(layer)L.marker(ev.ll,{title:ev.n,icon:L.divIcon({className:'pin',html:ev.i,iconSize:[32,32]})}).on('click',()=>open(src)).addTo(layer);});
+ if(map&&items.length)map.fitBounds(items.map(e=>e.ll),{padding:[30,30],maxZoom:15});
+ document.querySelectorAll('#filters button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cat));
+}
+['All',...new Set(E.map(e=>e.c)),'Free'].forEach(c=>{const b=document.createElement('button');b.dataset.c=c;b.onclick=()=>show(c);$('#filters').append(b)});
+document.querySelectorAll('#lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+head();show('All');
+</script></body></html>
